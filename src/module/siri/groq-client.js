@@ -116,8 +116,13 @@ export const readSiriReply = async (response, onText) => {
     for (const rawLine of lines) {
       const line = rawLine.trimEnd();
       if (!line.startsWith("data: ") || line === "data: [DONE]") continue;
-      const chunk = JSON.parse(line.slice(6));
-      const delta = chunk.choices?.[0]?.delta?.content;
+      let chunk;
+      try {
+        chunk = JSON.parse(line.slice(6));
+      } catch {
+        continue;
+      }
+      const delta = chunk?.choices?.[0]?.delta?.content;
       if (delta) {
         reply += delta;
         onText(reply);

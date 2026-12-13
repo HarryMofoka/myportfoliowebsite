@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, verifySameOrigin } from "@lib/api-guard";
 
 export async function POST(req) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin requests are not permitted." }, { status: 403 });
+  }
+
+  const rate = checkRateLimit(req, { key: "groq-speech", limit: 15, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many voice requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   if (process.env.NEXT_PUBLIC_GROQ_TTS_ENABLED !== "true") {
     return NextResponse.json(
       { error: "Groq voice is disabled until the Orpheus terms are accepted." },

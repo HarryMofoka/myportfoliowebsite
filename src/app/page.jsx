@@ -64,7 +64,16 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    const preventContextMenu = (event) => event.preventDefault();
+    const preventContextMenu = (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest("input, textarea, select, a, [contenteditable='true']")
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
     document.addEventListener("contextmenu", preventContextMenu, true);
     return () => {
       document.removeEventListener("contextmenu", preventContextMenu, true);
