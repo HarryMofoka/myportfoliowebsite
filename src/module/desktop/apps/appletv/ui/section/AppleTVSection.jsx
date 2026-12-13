@@ -293,6 +293,13 @@ const AppleTVSection = ({
         ref={mainRef}
         className="flex-1 bg-white overflow-y-auto thin-scrollbar p-6 space-y-8 select-none text-gray-800 h-full min-h-0"
       >
+        {!process.env.NEXT_PUBLIC_TMDB_API_KEY && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+            <strong>Demo Catalog Mode:</strong> Showing built-in featured titles. Set{" "}
+            <code>NEXT_PUBLIC_TMDB_API_KEY</code> in <code>.env.local</code> to enable live TMDB
+            trending shelves.
+          </div>
+        )}
         {searchQuery.trim() ? (
           <div className="space-y-6">
             <div className="flex items-center justify-between">

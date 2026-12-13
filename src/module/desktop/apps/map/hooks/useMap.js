@@ -48,7 +48,7 @@ const useMap = () => {
           lat: lat,
           lon: lon,
           bboxWidth: Math.max(0.01, Math.abs(parseFloat(bbox[3]) - parseFloat(bbox[2]))),
-          weather: `${Math.floor(Math.random() * 15) + 15}°C • Searched Location`,
+          weather: `${Math.round(24 - Math.min(20, Math.abs(lat) * 0.35))}°C • Estimated`,
           landmarks: ["Local Destination", "Searched Coordinates"],
           steps: [
             `Navigate toward coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}.`,
@@ -101,7 +101,7 @@ const useMap = () => {
             lat: latitude,
             lon: longitude,
             bboxWidth: 0.1,
-            weather: `${Math.floor(Math.random() * 15) + 15}°C • Current Location`,
+            weather: `${Math.round(24 - Math.min(20, Math.abs(latitude) * 0.35))}°C • Estimated`,
             landmarks: ["Your Location", "Device GPS"],
             steps: [
               `Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}.`,

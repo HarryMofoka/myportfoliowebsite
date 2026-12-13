@@ -1,18 +1,43 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import useWindowsStore from "@store/window";
 
 const SettingsAppearancePane = () => {
-  const [selectedMode, setSelectedMode] = useState("light");
+  const { systemSettings, updateSystemSetting } = useWindowsStore();
+  const { darkMode } = systemSettings;
+  const [selectedMode, setSelectedMode] = useState(darkMode ? "dark" : "light");
+
+  useEffect(() => {
+    if (selectedMode === "auto") {
+      const prefersDark =
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      updateSystemSetting("darkMode", prefersDark);
+    }
+  }, [selectedMode, updateSystemSetting]);
+
+  const handleSelectMode = (mode) => {
+    setSelectedMode(mode);
+    if (mode === "light") {
+      updateSystemSetting("darkMode", false);
+    } else if (mode === "dark") {
+      updateSystemSetting("darkMode", true);
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto p-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <h3 className="text-[12px] font-semibold text-gray-500 uppercase tracking-wider ml-1 mb-4">
         Appearance
       </h3>
-      <div className="flex gap-8 mb-6">
+      <div className="flex gap-8 mb-6" role="radiogroup" aria-label="Appearance theme">
         {/* Light Mode */}
-        <div
-          onClick={() => setSelectedMode("light")}
-          className="flex flex-col items-center gap-2 cursor-pointer"
+        <button
+          type="button"
+          role="radio"
+          aria-checked={selectedMode === "light"}
+          onClick={() => handleSelectMode("light")}
+          className="flex flex-col items-center gap-2 cursor-pointer bg-transparent border-none p-0"
         >
           <div
             className={`w-24 h-16 rounded-md bg-gray-100 border-2 shadow-sm overflow-hidden flex flex-col transition-all ${
@@ -33,12 +58,15 @@ const SettingsAppearancePane = () => {
           >
             Light
           </span>
-        </div>
+        </button>
 
         {/* Dark Mode */}
-        <div
-          onClick={() => setSelectedMode("dark")}
-          className="flex flex-col items-center gap-2 cursor-pointer"
+        <button
+          type="button"
+          role="radio"
+          aria-checked={selectedMode === "dark"}
+          onClick={() => handleSelectMode("dark")}
+          className="flex flex-col items-center gap-2 cursor-pointer bg-transparent border-none p-0"
         >
           <div
             className={`w-24 h-16 rounded-md bg-gray-800 border-2 shadow-sm overflow-hidden flex flex-col transition-all ${
@@ -59,12 +87,15 @@ const SettingsAppearancePane = () => {
           >
             Dark
           </span>
-        </div>
+        </button>
 
         {/* Auto Mode */}
-        <div
-          onClick={() => setSelectedMode("auto")}
-          className="flex flex-col items-center gap-2 cursor-pointer"
+        <button
+          type="button"
+          role="radio"
+          aria-checked={selectedMode === "auto"}
+          onClick={() => handleSelectMode("auto")}
+          className="flex flex-col items-center gap-2 cursor-pointer bg-transparent border-none p-0"
         >
           <div
             className={`w-24 h-16 rounded-md bg-gradient-to-r from-gray-100 to-gray-800 border-2 shadow-sm overflow-hidden flex flex-col transition-all ${
@@ -93,27 +124,15 @@ const SettingsAppearancePane = () => {
           >
             Auto
           </span>
-        </div>
+        </button>
       </div>
 
-      {(selectedMode === "dark" || selectedMode === "auto") && (
-        <div className="w-full max-w-[350px] p-3 px-4 bg-amber-50 border border-amber-200/60 rounded-xl flex items-center gap-2.5 text-[12px] text-amber-800 font-medium animate-in fade-in slide-in-from-top-2 duration-300 shadow-sm">
-          <svg
-            className="w-4 h-4 text-amber-600 shrink-0"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
-          <span>Dark mode is coming soon</span>
-        </div>
-      )}
+      <p className="text-[12px] text-gray-500">
+        Active theme:{" "}
+        <span className="font-semibold text-gray-800">
+          {darkMode ? "Dark Appearance" : "Light Appearance"}
+        </span>
+      </p>
     </div>
   );
 };

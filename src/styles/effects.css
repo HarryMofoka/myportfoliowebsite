@@ -1,9 +1,27 @@
+:root {
+  --surface-window: rgba(255, 255, 255, 0.92);
+  --surface-dock: rgba(255, 255, 255, 0.28);
+  --text-primary: #111827;
+  --text-muted: #6b7280;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+}
+
 body.theme-light {
-  filter: saturate(1.05) brightness(1.08);
+  --surface-window: rgba(255, 255, 255, 0.94);
+  --surface-dock: rgba(255, 255, 255, 0.34);
+  --text-primary: #111827;
+  --text-muted: #4b5563;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  color-scheme: light;
 }
 
 body.theme-dark {
-  filter: saturate(1) brightness(1);
+  --surface-window: rgba(28, 28, 30, 0.92);
+  --surface-dock: rgba(20, 20, 24, 0.55);
+  --text-primary: #f9fafb;
+  --text-muted: #9ca3af;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
 }
 
 body::after {

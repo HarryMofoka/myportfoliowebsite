@@ -108,7 +108,7 @@ const SafariContentView = ({
     );
   }
 
-  // Reader Mode View (formats content text in a beautiful distraction-free layer)
+  // Reader Mode View — only render when the active tab provides extractable article content
   if (activeTab.isReaderMode) {
     const isDark = readerTheme === "night";
     const isSepia = readerTheme === "sepia";
@@ -118,6 +118,39 @@ const SafariContentView = ({
     if (isDark) bgClass = "bg-zinc-950 text-gray-100";
     if (isSepia) bgClass = "bg-[#f4ebd0] text-[#4f3824]";
     if (isGray) bgClass = "bg-zinc-800 text-zinc-100";
+
+    if (!activeTab.readerContent) {
+      return (
+        <div className={`flex-1 flex flex-col items-center justify-center p-8 text-center ${bgClass}`}>
+          <div className="max-w-md space-y-3">
+            <h2 className="text-lg font-semibold">Reader View Unavailable</h2>
+            <p className="text-sm opacity-75">
+              This page ({activeTab.title || activeTab.url}) does not expose extractable article
+              content inside the embedded browser.
+            </p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              {!activeTab.url.startsWith("safari://") && (
+                <a
+                  href={activeTab.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700"
+                >
+                  Open in New Tab
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={toggleReaderMode}
+                className="px-4 py-2 rounded-lg border border-current/20 text-xs font-medium hover:opacity-80"
+              >
+                Exit Reader View
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     const fontStyle = readerFont === "serif" ? "font-serif" : "font-sans";
 
@@ -910,16 +943,37 @@ root.render(<App />);`}</div>
     );
   }
 
-  // 4. Real Iframe Support (Direct or via Proxy)
+  // 4. Real Iframe Support (Direct embed for iframeable origins, external launch card otherwise)
   if (!activeTab.url.startsWith("safari://")) {
     const urlLower = activeTab.url.toLowerCase();
-    const needsProxy = !isIframeable(activeTab.url);
+    const needsExternalLaunch = !isIframeable(activeTab.url);
 
     let sourceUrl = activeTab.url;
     if (urlLower.includes("openstreetmap.org")) {
       sourceUrl = "https://www.openstreetmap.org/export/embed.html";
-    } else if (needsProxy) {
-      sourceUrl = `/api/proxy?url=${encodeURIComponent(activeTab.url)}`;
+    } else if (needsExternalLaunch) {
+      return (
+        <div className="flex-1 w-full h-full flex flex-col items-center justify-center bg-gray-50 p-8 text-center">
+          <div className="max-w-md bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h3 className="text-base font-semibold text-gray-900">
+              {activeTab.title || "External Website"}
+            </h3>
+            <p className="text-xs text-gray-600 break-all">{activeTab.url}</p>
+            <p className="text-xs text-gray-500">
+              This site restricts inline framing via browser security headers. Open it directly in
+              a new browser tab for the full experience.
+            </p>
+            <a
+              href={activeTab.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors"
+            >
+              Open in New Tab
+            </a>
+          </div>
+        </div>
+      );
     }
     return (
       <div className="flex-1 w-full h-full relative flex flex-col bg-white">
