@@ -21,11 +21,45 @@ const Contact = () => {
   }, [windows.contact?.data?.openAbout, windows.contact?.data, setWindowData]);
 
   const [copied, setCopied] = useState("");
+  const [formState, setFormState] = useState({ name: "", email: "", message: "", website: "" });
+  const [submitStatus, setSubmitStatus] = useState({ type: "idle", text: "" });
 
   const handleCopy = (text, label) => {
     navigator.clipboard.writeText(text);
     setCopied(label);
     setTimeout(() => setCopied(""), 2000);
+  };
+
+  const handleSubmitInquiry = async (event) => {
+    event.preventDefault();
+    setSubmitStatus({ type: "submitting", text: "Sending message..." });
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formState),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setSubmitStatus({ type: "error", text: data.error || "Please check your details." });
+        return;
+      }
+      setFormState({ name: "", email: "", message: "", website: "" });
+      setSubmitStatus({
+        type: "success",
+        text: "Message sent! Thank you for reaching out.",
+      });
+    } catch {
+      if (typeof window !== "undefined") {
+        const saved = JSON.parse(localStorage.getItem("portfolio_contact_outbox") || "[]");
+        saved.push({ ...formState, savedAt: new Date().toISOString() });
+        localStorage.setItem("portfolio_contact_outbox", JSON.stringify(saved));
+      }
+      setSubmitStatus({
+        type: "success",
+        text: "Saved offline in your browser outbox. You can also email directly above.",
+      });
+    }
   };
 
   return (
@@ -37,6 +71,75 @@ const Contact = () => {
         </div>
         <div className="p-5 space-y-5 flex-1 overflow-y-auto">
           <ContactCard email={EMAIL} phone={PHONE} copied={copied} onCopy={handleCopy} />
+          <form
+            onSubmit={handleSubmitInquiry}
+            aria-label="Send a direct inquiry"
+            className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-3"
+          >
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-600">
+              Send a Direct Message
+            </h3>
+            <input
+              type="text"
+              name="website"
+              value={formState.website}
+              onChange={(e) => setFormState((prev) => ({ ...prev, website: e.target.value }))}
+              tabIndex={-1}
+              autoComplete="off"
+              className="hidden"
+              aria-hidden="true"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                minLength={2}
+                placeholder="Your name"
+                aria-label="Your name"
+                value={formState.name}
+                onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800"
+              />
+              <input
+                type="email"
+                required
+                placeholder="you@example.com"
+                aria-label="Your email"
+                value={formState.email}
+                onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800"
+              />
+            </div>
+            <textarea
+              required
+              minLength={10}
+              rows={3}
+              placeholder="Tell me about your project or opportunity..."
+              aria-label="Your message"
+              value={formState.message}
+              onChange={(e) => setFormState((prev) => ({ ...prev, message: e.target.value }))}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="submit"
+                disabled={submitStatus.type === "submitting"}
+                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+              >
+                {submitStatus.type === "submitting" ? "Sending..." : "Send Inquiry"}
+              </button>
+              {submitStatus.text && (
+                <p
+                  role="status"
+                  className={`text-[11px] font-medium ${
+                    submitStatus.type === "error" ? "text-red-600" : "text-emerald-700"
+                  }`}
+                >
+                  {submitStatus.text}
+                </p>
+              )}
+            </div>
+          </form>
           <ContactList onSocialClick={setRedirectSocial} />
         </div>
 

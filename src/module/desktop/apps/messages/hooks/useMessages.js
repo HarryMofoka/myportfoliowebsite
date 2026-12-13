@@ -3,7 +3,10 @@ import { INITIAL_CONVERSATIONS } from "../data/messagesData";
 
 const useMessages = () => {
   const [conversations, setConversations] = useState(() => {
-    const saved = localStorage.getItem("harry_portfolio_messages");
+    if (typeof window === "undefined") {
+      return INITIAL_CONVERSATIONS;
+    }
+    const saved = window.localStorage.getItem("harry_portfolio_messages");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);

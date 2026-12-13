@@ -87,7 +87,24 @@ export default function Page() {
   }, [isMobile, closeAllWindows, isMounted]);
 
   if (!isMounted) {
-    return <div className="fixed inset-0 bg-black z-99999" suppressHydrationWarning={true} />;
+    return (
+      <main
+        className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center p-8"
+        suppressHydrationWarning={true}
+      >
+        <div className="max-w-xl space-y-4">
+          <h1 className="text-3xl font-bold tracking-tight">Harry Mofoka — Full-Stack Developer</h1>
+          <p className="text-sm text-zinc-300 leading-relaxed">
+            Interactive macOS &amp; iOS developer portfolio showcasing full-stack web applications,
+            UI engineering, API design, and software systems built with Next.js, React, TypeScript,
+            and Node.js.
+          </p>
+          <p className="text-xs text-zinc-400">
+            Loading interactive desktop environment…
+          </p>
+        </div>
+      </main>
+    );
   }
 
   if (isMobile) {
