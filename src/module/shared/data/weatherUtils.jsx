@@ -3,7 +3,7 @@ import { Sun, Cloud, CloudRain, CloudFog } from "lucide-react";
 
 /**
  * Deterministic string hash so derived secondary weather metrics remain stable
- * across renders without calling Math.random().
+ * across renders without non-deterministic randomness.
  */
 const hashSeed = (input) => {
   let h = 2166136261;
